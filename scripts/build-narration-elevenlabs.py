@@ -4,9 +4,8 @@ Outputs:
   public/narration/<step-id>.mp3    - played by the site for each step
   private/heygen-audio/m<id>.mp3    - module intros, to upload in HeyGen ("Upload audio") so the
                                       avatar videos speak with the same voice
-Setup (once): put the key and voice in hazmanot-training/.env.local (gitignored, never commit it):
-  ELEVENLABS_API_KEY=...
-  ELEVENLABS_VOICE_ID=...
+Setup: the API key lives once per computer in ~/.epr-training/elevenlabs.env (ELEVENLABS_API_KEY=...);
+each episode's .env.local (gitignored) holds ELEVENLABS_VOICE_ID=... and may override the key.
 Usage:
   python scripts/build-narration-elevenlabs.py                 # everything
   python scripts/build-narration-elevenlabs.py --only 2.3,m2   # just these
@@ -46,12 +45,15 @@ def spoken(text: str) -> str:
 
 
 def load_env() -> None:
-    f = ROOT / ".env.local"
-    if f.exists():
-        for line in f.read_text(encoding="utf-8").splitlines():
+    # The API key is kept once per computer in ~/.epr-training/elevenlabs.env (shared by every episode);
+    # the episode's .env.local holds its voice id and may override the key. Files win over the environment.
+    for f in (pathlib.Path.home() / ".epr-training" / "elevenlabs.env", ROOT / ".env.local"):
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
-                if v.strip():  # .env.local wins over the environment
+                if v.strip():
                     os.environ[k.strip()] = v.strip().strip('"')
 
 
