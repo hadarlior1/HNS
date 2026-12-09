@@ -10,13 +10,14 @@ interface Props {
   onHome: () => void;
   onToggleLang: () => void;
   onHelp: () => void;
+  onSearch: () => void;
 }
 
 const iconBtn =
   "flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-xl px-1 text-sm md:h-10 md:min-w-10 md:px-2 font-medium text-[var(--ink-2)] transition-colors hover:bg-[var(--brand-50)] hover:text-[var(--brand)] focus-visible:outline-2 focus-visible:outline-[var(--brand)]";
 
 // White top bar: EPR logo and course name, then progress ring, help, language and menu.
-export default function Header({ done, total, navOpen, onToggleNav, onHome, onToggleLang, onHelp }: Props) {
+export default function Header({ done, total, navOpen, onToggleNav, onHome, onToggleLang, onHelp, onSearch }: Props) {
   const t = useT();
   const pct = total ? Math.round((done / total) * 100) : 0;
   const r = 15;
@@ -59,6 +60,10 @@ export default function Header({ done, total, navOpen, onToggleNav, onHome, onTo
               </span>
             </span>
           </div>
+          <button type="button" onClick={onSearch} className={iconBtn} aria-label={t("search")} title={`${t("search")} (Ctrl+K)`}>
+            <Icon name="search" className="h-4 w-4 md:h-5 md:w-5" />
+            <span className="hidden md:inline">{t("search")}</span>
+          </button>
           <button type="button" onClick={onHelp} className={iconBtn} aria-label={t("help")} title={t("help")}>
             <Icon name="help" className="h-4 w-4 md:h-5 md:w-5" />
             <span className="hidden lg:inline">{t("help")}</span>

@@ -15,6 +15,7 @@ import Welcome from "./components/Welcome";
 import Quiz, { hasQuiz, loadQuizScores } from "./components/Quiz";
 import Certificate from "./components/Certificate";
 import HelpPanel from "./components/HelpPanel";
+import SearchDialog from "./components/SearchDialog";
 import { moduleIntroUrl } from "./lib/media";
 import { isNarrationEnabled, setNarrationEnabled, stopSpeaking } from "./lib/speech";
 
@@ -94,6 +95,7 @@ export default function App({ welcome = false }: AppProps) {
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [certificate, setCertificate] = useState(false);
   const [help, setHelp] = useState(false);
+  const [search, setSearch] = useState(false);
   const autoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const modules = modulesFor(lang);
@@ -108,7 +110,7 @@ export default function App({ welcome = false }: AppProps) {
   const isModuleEnd = module.steps[module.steps.length - 1].id === step.id;
   const introUrl = isModuleStart && module.intro ? moduleIntroUrl(module.id) : undefined;
   const t = (k: Parameters<typeof tFor>[1]) => tFor(lang, k);
-  const blocked = quizFor !== null || certificate || help;
+  const blocked = quizFor !== null || certificate || help || search;
 
   // Page language and direction follow the chosen language.
   useEffect(() => {
@@ -208,6 +210,12 @@ export default function App({ welcome = false }: AppProps) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      // Ctrl+K (or "/" outside a text field) opens the course search from anywhere.
+      const typing = (e.target as HTMLElement | null)?.tagName && SKIP_KEYS_IN.has((e.target as HTMLElement).tagName);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing && !blocked)) {
+        e.preventDefault();
+        return setSearch(true);
+      }
       if (e.key === "Escape") return setNavOpen(false);
       if (view !== "course" || blocked || navOpen || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const target = e.target as HTMLElement | null;
@@ -270,6 +278,7 @@ export default function App({ welcome = false }: AppProps) {
           onHome={goHome}
           onToggleLang={toggleLang}
           onHelp={() => setHelp(true)}
+          onSearch={() => setSearch(true)}
         />
 
         {view === "welcome" ? (
@@ -289,6 +298,15 @@ export default function App({ welcome = false }: AppProps) {
               >
                 <Icon name={player.avatar ? "eye-off" : "eye"} className="h-4 w-4" />
                 {player.avatar ? t("avatarHide") : t("avatarShow")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearch(true)}
+                title={`${t("searchCourse")} (Ctrl+K)`}
+                className="mt-3 hidden w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-white px-3 py-2.5 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand-50)] xl:flex"
+              >
+                <Icon name="search" className="h-4 w-4" />
+                {t("searchCourse")}
               </button>
             </div>
             <main id="main" className="flex min-w-0 flex-col gap-2 xl:col-start-2 xl:row-start-1">
@@ -370,6 +388,16 @@ export default function App({ welcome = false }: AppProps) {
         )}
         {certificate && <Certificate onClose={() => setCertificate(false)} />}
         {help && <HelpPanel onClose={() => setHelp(false)} />}
+        {search && (
+          <SearchDialog
+            modules={modules}
+            onClose={() => setSearch(false)}
+            onSelect={(id) => {
+              setSearch(false);
+              select(id);
+            }}
+          />
+        )}
       </div>
     </LangContext.Provider>
   );
