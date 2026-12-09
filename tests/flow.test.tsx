@@ -47,6 +47,18 @@ describe("guided flow", () => {
     expect(title()).toHaveTextContent(allSteps[1].title);
   });
 
+  it("opens the chapter quiz automatically at the end of a chapter", () => {
+    const last = allSteps.filter((s) => s.id.startsWith("1."));
+    const id = last[last.length - 1].id;
+    window.location.hash = `#/${Number(id.split(".")[0]) + 1}.${id.split(".")[1]}`;
+    const { container } = render(<App welcome />);
+    startNarration(container);
+    act(() => handlers.onEnd?.(true));
+    act(() => vi.advanceTimersByTime(1600));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(/בדיקת הבנה/);
+    window.location.hash = "";
+  });
+
   it("does not advance when narration was stopped, or when auto mode is off", () => {
     const { container } = render(<App />);
     startNarration(container);

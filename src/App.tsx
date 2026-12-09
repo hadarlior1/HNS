@@ -176,9 +176,9 @@ export default function App({ welcome = false }: AppProps) {
     markDone(steps[index].id);
     setDone(loadProgress().done);
     if (isLast) return setCertificate(true);
-    // End of a chapter: a short knowledge check first (once per chapter) — only when the learner
-    // moves on by hand; automatic playback keeps running from chapter to chapter without stopping.
-    if (!auto && welcome && isModuleEnd && hasQuiz(module.id) && loadQuizScores()[module.id] === undefined) return setQuizFor(module.id);
+    // End of a chapter: a short knowledge check first (once per chapter), also during automatic
+    // playback; when it is closed the course moves on to the next chapter and keeps playing.
+    if (welcome && isModuleEnd && hasQuiz(module.id) && loadQuizScores()[module.id] === undefined) return setQuizFor(module.id);
     advance();
   }, [index, steps, isLast, isModuleEnd, module.id, advance, welcome]);
 

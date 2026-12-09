@@ -42,6 +42,7 @@ export function setLast(id: string): void {
 export function resetProgress(): void {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem("hazmanot-training-quiz-v1"); // chapter quizzes come back after a reset
   } catch {
     // ignore
   }
